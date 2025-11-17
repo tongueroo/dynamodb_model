@@ -94,8 +94,13 @@ module Dynomite
     end
 
     def delete_attribute(field)
-      @attrs.delete(field.to_sym)
-      update(@attrs, {validate: false})
+      update_params = {
+        expression_attribute_names: { "#field_0" => field.to_s },
+        update_expression: "REMOVE #field_0",
+        key: self.primary_key,
+        table_name: self.class.table_name
+      }
+      self.class.client.update_item(update_params)
       valid? # ActiveRecord does not have a delete_attribute. Follow update_attribute behavior.
     end
     alias :remove_attribute :delete_attribute
